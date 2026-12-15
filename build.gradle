@@ -1,0 +1,43 @@
+plugins {
+	id "io.spring.javaformat"
+	id "java-gradle-plugin"
+	id "checkstyle"
+}
+
+repositories {
+	mavenCentral()
+}
+
+checkstyle {
+	toolVersion = "9.3"
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(8)
+	}
+}
+
+tasks.withType(Test) {
+	useJUnitPlatform()
+	javaLauncher = javaToolchains.launcherFor {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+gradlePlugin {
+	plugins {
+		legalConventions {
+			id = "io.spring.conventions.legal"
+			implementationClass = "io.spring.gradle.conventions.legal.LegalConventionsPlugin"
+		}
+	}
+}
+
+dependencies {
+	testImplementation(gradleTestKit())
+	testImplementation("org.assertj:assertj-core:3.27.7")
+	testImplementation("org.junit.jupiter:junit-jupiter:5.14.5")
+
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
