@@ -7,6 +7,7 @@ package io.spring.gradle.conventions.legal;
 
 import java.nio.file.Path;
 
+import io.spring.gradle.conventions.settings.SpringConventionsExtension;
 import org.gradle.api.Project;
 import org.gradle.testfixtures.ProjectBuilder;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,8 @@ class LegalConventionsPluginTests {
 	@Test
 	void applyingPluginRegistersPrepareLegalResources(@TempDir Path projectDir) {
 		Project project = ProjectBuilder.builder().withProjectDir(projectDir.toFile()).build();
+		project.getExtensions()
+			.create("spring", SpringConventionsExtension.class, project.provider(project::getRootDir));
 		project.getPlugins().apply(LegalConventionsPlugin.class);
 		assertThat(project.getTasks().findByName("prepareLegalResources")).isInstanceOf(PrepareLegalResources.class);
 	}

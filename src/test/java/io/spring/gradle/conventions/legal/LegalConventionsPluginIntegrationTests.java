@@ -20,6 +20,7 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 
 import io.spring.gradle.conventions.junit.GradleTest;
+import io.spring.gradle.conventions.settings.License;
 import org.gradle.testkit.runner.BuildResult;
 import org.gradle.testkit.runner.GradleRunner;
 import org.gradle.testkit.runner.TaskOutcome;
@@ -40,7 +41,12 @@ class LegalConventionsPluginIntegrationTests {
 
 	@GradleTest
 	void noticeAndLicenseAreAddedToJar(GradleRunner gradleRunner, @TempDir Path projectDir) throws IOException {
-		Files.createFile(projectDir.resolve("settings.gradle"));
+		List<String> settings = new ArrayList<>();
+		settings.add("plugins {");
+		settings.add("    id 'io.spring.conventions.settings'");
+		settings.add("}");
+		settings.add("rootProject.name = 'test'");
+		Files.write(projectDir.resolve("settings.gradle"), settings, StandardOpenOption.CREATE_NEW);
 		List<String> script = new ArrayList<>();
 		script.add("plugins {");
 		script.add("    id 'io.spring.conventions.legal'");
@@ -58,7 +64,12 @@ class LegalConventionsPluginIntegrationTests {
 
 	@GradleTest
 	void noticeAndLicenseAreAddedToSourcesJar(GradleRunner gradleRunner, @TempDir Path projectDir) throws IOException {
-		Files.createFile(projectDir.resolve("settings.gradle"));
+		List<String> settings = new ArrayList<>();
+		settings.add("plugins {");
+		settings.add("    id 'io.spring.conventions.settings'");
+		settings.add("}");
+		settings.add("rootProject.name = 'test'");
+		Files.write(projectDir.resolve("settings.gradle"), settings, StandardOpenOption.CREATE_NEW);
 		List<String> script = new ArrayList<>();
 		script.add("plugins {");
 		script.add("    id 'io.spring.conventions.legal'");
@@ -80,7 +91,12 @@ class LegalConventionsPluginIntegrationTests {
 
 	@GradleTest
 	void noticeAndLicenseAreAddedToJavadocJar(GradleRunner gradleRunner, @TempDir Path projectDir) throws IOException {
-		Files.createFile(projectDir.resolve("settings.gradle"));
+		List<String> settings = new ArrayList<>();
+		settings.add("plugins {");
+		settings.add("    id 'io.spring.conventions.settings'");
+		settings.add("}");
+		settings.add("rootProject.name = 'test'");
+		Files.write(projectDir.resolve("settings.gradle"), settings, StandardOpenOption.CREATE_NEW);
 		List<String> script = new ArrayList<>();
 		script.add("plugins {");
 		script.add("    id 'io.spring.conventions.legal'");
@@ -128,6 +144,9 @@ class LegalConventionsPluginIntegrationTests {
 		void publishedPomContainsLicenseInformation(GradleRunner gradleRunner, @TempDir Path projectDir)
 				throws IOException {
 			List<String> settings = new ArrayList<>();
+			settings.add("plugins {");
+			settings.add("    id 'io.spring.conventions.settings'");
+			settings.add("}");
 			settings.add("rootProject.name = 'test'");
 			Files.write(projectDir.resolve("settings.gradle"), settings, StandardOpenOption.CREATE_NEW);
 			List<String> build = new ArrayList<>();
@@ -157,7 +176,7 @@ class LegalConventionsPluginIntegrationTests {
 			build.add("    }");
 			build.add("}");
 			Files.write(projectDir.resolve("build.gradle"), build, StandardOpenOption.CREATE_NEW);
-			try (InputStream in = getClass()
+			try (InputStream in = getClass().getClassLoader()
 				.getResourceAsStream(this.license.name().toLowerCase(Locale.ROOT) + "-license.txt")) {
 				Files.copy(in, projectDir.resolve("LICENSE"));
 			}
@@ -181,6 +200,9 @@ class LegalConventionsPluginIntegrationTests {
 		void publishedBomContainsLicenseInformation(GradleRunner gradleRunner, @TempDir Path projectDir)
 				throws IOException {
 			List<String> settings = new ArrayList<>();
+			settings.add("plugins {");
+			settings.add("    id 'io.spring.conventions.settings'");
+			settings.add("}");
 			settings.add("rootProject.name = 'test'");
 			Files.write(projectDir.resolve("settings.gradle"), settings, StandardOpenOption.CREATE_NEW);
 			List<String> build = new ArrayList<>();
@@ -206,7 +228,7 @@ class LegalConventionsPluginIntegrationTests {
 			build.add("    }");
 			build.add("}");
 			Files.write(projectDir.resolve("build.gradle"), build, StandardOpenOption.CREATE_NEW);
-			try (InputStream in = getClass()
+			try (InputStream in = getClass().getClassLoader()
 				.getResourceAsStream(this.license.name().toLowerCase(Locale.ROOT) + "-license.txt")) {
 				Files.copy(in, projectDir.resolve("LICENSE"));
 			}

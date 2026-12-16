@@ -7,3 +7,5 @@ pluginManagement {
 plugins {
 	id "io.spring.develocity.conventions" version "0.0.25"
 }
+
+rootProject.name = 'spring-conventions-plugin'

@@ -5,9 +5,11 @@
 
 package io.spring.gradle.conventions.legal;
 
+import io.spring.gradle.conventions.settings.Availability;
+import io.spring.gradle.conventions.settings.License;
+import io.spring.gradle.conventions.settings.SpringConventionsExtension;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
-import org.gradle.api.file.RegularFile;
 import org.gradle.api.plugins.JavaBasePlugin;
 import org.gradle.api.plugins.JavaPlatformPlugin;
 import org.gradle.api.plugins.PluginContainer;
@@ -28,14 +30,16 @@ public class LegalConventionsPlugin implements Plugin<Project> {
 	@Override
 	public void apply(Project target) {
 		PluginContainer plugins = target.getPlugins();
+		SpringConventionsExtension spring = target.getExtensions().getByType(SpringConventionsExtension.class);
+		Provider<License> license = spring.getAvailability().map(Availability::getLicense);
 		TaskProvider<PrepareLegalResources> prepareLegalResources = registerPrepareLegalResources(target);
 		plugins.withType(MavenPublishPlugin.class, (mavenPublishPlugin) -> {
 			plugins.withType(JavaBasePlugin.class, (javaBasePlugin) -> {
 				includeLegalResourcesInJarFiles(target, prepareLegalResources);
-				configureLicenseInPublishedPoms(target, prepareLegalResources);
+				configureLicenseInPublishedPoms(target, license);
 			});
 			plugins.withType(JavaPlatformPlugin.class,
-					(javaPlatformPlugin) -> configureLicenseInPublishedPoms(target, prepareLegalResources));
+					(javaPlatformPlugin) -> configureLicenseInPublishedPoms(target, license));
 		});
 	}
 
@@ -52,16 +56,12 @@ public class LegalConventionsPlugin implements Plugin<Project> {
 			.configureEach((jar) -> jar.metaInf((spec) -> spec.from(prepareLegalResources)));
 	}
 
-	private void configureLicenseInPublishedPoms(Project target,
-			TaskProvider<PrepareLegalResources> prepareLegalResources) {
+	private void configureLicenseInPublishedPoms(Project target, Provider<License> license) {
 		PublishingExtension publishing = target.getExtensions().getByType(PublishingExtension.class);
 		publishing.getPublications().withType(MavenPublication.class).configureEach((mavenPublication) -> {
 			mavenPublication.pom((pom) -> {
 				pom.licenses((licenses) -> {
 					licenses.license((pomLicense) -> {
-						Provider<License> license = prepareLegalResources.flatMap(PrepareLegalResources::getLicense)
-							.map(RegularFile::getAsFile)
-							.map(License::detect);
 						pomLicense.getName().set(license.map(License::getName));
 						pomLicense.getUrl().set(license.map(License::getUrl));
 					});

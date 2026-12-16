@@ -3,20 +3,21 @@
  * the NOTICE and LICENSE files distributed with this project.
  */
 
-package io.spring.gradle.conventions.legal;
+package io.spring.gradle.conventions.settings;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * Enumeration of supported licenses.
  *
  * @author Andy Wilkinson
  */
-enum License {
+public enum License {
 
 	/**
 	 * The open source Apache license.
@@ -41,24 +42,25 @@ enum License {
 		this.eyecatcher = eyecatcher;
 	}
 
-	String getName() {
+	public String getName() {
 		return this.name;
 	}
 
-	String getUrl() {
+	public String getUrl() {
 		return this.url;
 	}
 
-	public static License detect(File file) {
+	public static License detect(File root) {
 		try {
-			String content = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+			Path licenseFile = root.toPath().resolve("LICENSE");
+			String content = new String(Files.readAllBytes(licenseFile), StandardCharsets.UTF_8);
 			for (License license : License.values()) {
 				if (content.contains(license.eyecatcher)) {
 					return license;
 				}
 			}
 			throw new IllegalArgumentException(
-					String.format("File '%s' is not a recognized license", file.getAbsolutePath()));
+					String.format("File '%s' does not contain a recognized license", licenseFile));
 		}
 		catch (IOException ex) {
 			throw new UncheckedIOException(ex);

@@ -40,9 +40,21 @@ tasks.withType(Jar) {
 
 gradlePlugin {
 	plugins {
+		conventionsSettings {
+			id = "io.spring.conventions.settings"
+			implementationClass = "io.spring.gradle.conventions.settings.ConventionsSettingsPlugin"
+		}
+	}
+	plugins {
 		legalConventions {
 			id = "io.spring.conventions.legal"
 			implementationClass = "io.spring.gradle.conventions.legal.LegalConventionsPlugin"
+		}
+	}
+	plugins {
+		pomConventions {
+			id = "io.spring.conventions.pom"
+			implementationClass = "io.spring.gradle.conventions.pom.PomConventionsPlugin"
 		}
 	}
 }
