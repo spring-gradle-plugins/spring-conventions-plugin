@@ -6,12 +6,14 @@
 package io.spring.gradle.conventions.legal;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.jar.JarFile;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -21,7 +23,11 @@ import io.spring.gradle.conventions.junit.GradleTest;
 import org.gradle.testkit.runner.BuildResult;
 import org.gradle.testkit.runner.GradleRunner;
 import org.gradle.testkit.runner.TaskOutcome;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -108,6 +114,118 @@ class LegalConventionsPluginIntegrationTests {
 				assertThat(jarFile.getInputStream(license)).hasContent("license");
 			}
 		}
+	}
+
+	@Nested
+	@ParameterizedClass
+	@EnumSource(License.class)
+	class PomLicense {
+
+		@Parameter
+		private License license;
+
+		@GradleTest
+		void publishedPomContainsLicenseInformation(GradleRunner gradleRunner, @TempDir Path projectDir)
+				throws IOException {
+			List<String> settings = new ArrayList<>();
+			settings.add("rootProject.name = 'test'");
+			Files.write(projectDir.resolve("settings.gradle"), settings, StandardOpenOption.CREATE_NEW);
+			List<String> build = new ArrayList<>();
+			build.add("plugins {");
+			build.add("    id 'io.spring.conventions.legal'");
+			build.add("    id 'java'");
+			build.add("    id 'maven-publish'");
+			build.add("}");
+			build.add("java {");
+			build.add("    withSourcesJar()");
+			build.add("    withJavadocJar()");
+			build.add("}");
+			build.add("");
+			build.add("publishing {");
+			build.add("    repositories {");
+			build.add("        maven {");
+			build.add("            name = 'test'");
+			build.add("            url = layout.buildDirectory.dir('test-repository')");
+			build.add("        }");
+			build.add("    }");
+			build.add("    publications {");
+			build.add("        publication(MavenPublication) {");
+			build.add("            group = 'com.example'");
+			build.add("            version = '1.0.0'");
+			build.add("            from components.java");
+			build.add("        }");
+			build.add("    }");
+			build.add("}");
+			Files.write(projectDir.resolve("build.gradle"), build, StandardOpenOption.CREATE_NEW);
+			try (InputStream in = getClass()
+				.getResourceAsStream(this.license.name().toLowerCase(Locale.ROOT) + "-license.txt")) {
+				Files.copy(in, projectDir.resolve("LICENSE"));
+			}
+			Files.write(projectDir.resolve("NOTICE"), Arrays.asList("notice"), StandardOpenOption.CREATE_NEW);
+			gradleRunner.withProjectDir(projectDir.toFile())
+				.withArguments("publishAllPublicationsToTestRepository")
+				.build();
+			List<String> pomContent = Files
+				.readAllLines(projectDir.resolve("build/test-repository/com/example/test/1.0.0/test-1.0.0.pom"));
+			List<String> expected = new ArrayList<>();
+			expected.add("  <licenses>");
+			expected.add("    <license>");
+			expected.add("      <name>" + this.license.getName() + "</name>");
+			expected.add("      <url>" + this.license.getUrl() + "</url>");
+			expected.add("    </license>");
+			expected.add("  </licenses>");
+			assertThat(pomContent).containsSequence(expected);
+		}
+
+		@GradleTest
+		void publishedBomContainsLicenseInformation(GradleRunner gradleRunner, @TempDir Path projectDir)
+				throws IOException {
+			List<String> settings = new ArrayList<>();
+			settings.add("rootProject.name = 'test'");
+			Files.write(projectDir.resolve("settings.gradle"), settings, StandardOpenOption.CREATE_NEW);
+			List<String> build = new ArrayList<>();
+			build.add("plugins {");
+			build.add("    id 'io.spring.conventions.legal'");
+			build.add("    id 'java-platform'");
+			build.add("    id 'maven-publish'");
+			build.add("}");
+			build.add("");
+			build.add("publishing {");
+			build.add("    repositories {");
+			build.add("        maven {");
+			build.add("            name = 'test'");
+			build.add("            url = layout.buildDirectory.dir('test-repository')");
+			build.add("        }");
+			build.add("    }");
+			build.add("    publications {");
+			build.add("        publication(MavenPublication) {");
+			build.add("            group = 'com.example'");
+			build.add("            version = '1.0.0'");
+			build.add("            from components.javaPlatform");
+			build.add("        }");
+			build.add("    }");
+			build.add("}");
+			Files.write(projectDir.resolve("build.gradle"), build, StandardOpenOption.CREATE_NEW);
+			try (InputStream in = getClass()
+				.getResourceAsStream(this.license.name().toLowerCase(Locale.ROOT) + "-license.txt")) {
+				Files.copy(in, projectDir.resolve("LICENSE"));
+			}
+			Files.write(projectDir.resolve("NOTICE"), Arrays.asList("notice"), StandardOpenOption.CREATE_NEW);
+			gradleRunner.withProjectDir(projectDir.toFile())
+				.withArguments("publishAllPublicationsToTestRepository")
+				.build();
+			List<String> pomContent = Files
+				.readAllLines(projectDir.resolve("build/test-repository/com/example/test/1.0.0/test-1.0.0.pom"));
+			List<String> expected = new ArrayList<>();
+			expected.add("  <licenses>");
+			expected.add("    <license>");
+			expected.add("      <name>" + this.license.getName() + "</name>");
+			expected.add("      <url>" + this.license.getUrl() + "</url>");
+			expected.add("    </license>");
+			expected.add("  </licenses>");
+			assertThat(pomContent).containsSequence(expected);
+		}
+
 	}
 
 }
