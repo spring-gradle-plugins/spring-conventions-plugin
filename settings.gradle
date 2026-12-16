@@ -3,3 +3,7 @@ pluginManagement {
 		id "io.spring.javaformat" version "0.0.48"
 	}
 }
+
+plugins {
+	id "io.spring.develocity.conventions" version "0.0.25"
+}

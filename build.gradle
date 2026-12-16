@@ -2,7 +2,11 @@ plugins {
 	id "io.spring.javaformat"
 	id "java-gradle-plugin"
 	id "checkstyle"
+	id "maven-publish"
 }
+
+group = "io.spring.gradle.conventions"
+description = "Spring Conventions Plugins"
 
 repositories {
 	mavenCentral()
@@ -16,12 +20,21 @@ java {
 	toolchain {
 		languageVersion = JavaLanguageVersion.of(8)
 	}
+	withJavadocJar()
+	withSourcesJar()
 }
 
 tasks.withType(Test) {
 	useJUnitPlatform()
 	javaLauncher = javaToolchains.launcherFor {
 		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+tasks.withType(Jar) {
+	metaInf {
+		from(layout.projectDirectory.file("LICENSE"))
+		from(layout.projectDirectory.file("NOTICE"))
 	}
 }
 
@@ -40,4 +53,47 @@ dependencies {
 	testImplementation("org.junit.jupiter:junit-jupiter:5.14.5")
 
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+publishing {
+	publications.withType(MavenPublication) {
+		pom {
+			name = project.description
+			description = project.description
+			url = "https://github.com/spring-gradle-plugins/spring-conventions"
+			organization {
+				name = "Spring IO"
+				url = "https://spring.io"
+			}
+			licenses {
+				license {
+					name = "The Apache Software License, Version 2.0"
+					url = "https://www.apache.org/licenses/LICENSE-2.0.txt"
+				}
+			}
+			scm {
+				url = "https://github.com/spring-gradle-plugins/spring-conventions"
+				connection = "scm:git:git://github.com/spring-gradle-plugins/spring-conventions"
+				developerConnection = "scm:git:git://github.com/spring-gradle-plugins/spring-conventions"
+			}
+			developers {
+				developer {
+					name = "Spring"
+					email = "ask@spring.io"
+				}
+			}
+			issueManagement {
+				system = "GitHub"
+				url = "https://github.com/spring-gradle-plugins/spring-conventions"
+			}
+		}
+	}
+	if (project.hasProperty("deploymentRepository")) {
+		repositories {
+			maven {
+				url = "${deploymentRepository}"
+				name = "deployment"
+			}
+		}
+	}
 }
